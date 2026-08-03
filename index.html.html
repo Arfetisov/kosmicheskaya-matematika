@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Космическая математика 🚀</title>
+<style>
+  :root{
+    --bg-deep:#0a0e2a;
+    --bg-mid:#1b1152;
+    --bg-glow:#3a1e7a;
+    --accent-pink:#ff5da2;
+    --accent-teal:#2fe6c9;
+    --accent-orange:#ffb238;
+    --accent-yellow:#ffe066;
+    --panel:#151848;
+    --panel-light:#232a6b;
+    --text-light:#f4f2ff;
+    --ok-green:#3ddc84;
+    --bad-red:#ff5d5d;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0; padding:0; width:100%; min-height:100%;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, var(--bg-glow) 0%, transparent 60%),
+      radial-gradient(ellipse 70% 50% at 90% 80%, #4a1a6e 0%, transparent 55%),
+      linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-mid) 100%);
+    color:var(--text-light);
+    font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif;
+    overflow-x:hidden;
+    touch-action:manipulation;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+
+  /* twinkling background stars */
+  #bgstars{
+    position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+  }
+  .bgstar{
+    position:absolute; border-radius:50%; background:#fff;
+    animation:twinkle 2.6s ease-in-out infinite;
+    opacity:.5;
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:.15; transform:scale(1);}
+    50%{opacity:.9; transform:scale(1.4);}
+  }
+
+  .wrap{
+    position:relative; z-index:1;
+    max-width:720px; margin:0 auto;
+    padding:14px 14px 28px;
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:stretch;
+    gap:14px;
+  }
+
+  h1{
+    text-align:center; margin:6px 0 0;
+    font-size:clamp(22px,6vw,32px);
+    letter-spacing:.5px;
+    text-shadow:0 0 14px rgba(255,178,56,.6), 0 2px 0 rgba(0,0,0,.3);
+  }
+  h1 .rocket-emoji{display:inline-block; animation:bob 2.4s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg);}50%{transform:translateY(-6px) rotate(6deg);}}
+
+  /* ---------- Progress track ---------- */
+  .progress-card{
+    background:linear-gradient(180deg,var(--panel),var(--panel-light));
+    border-radius:22px;
+    padding:14px 16px 20px;
+    box-shadow:0 8px 24px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.05);
+  }
+  .progress-label{
+    font-size:clamp(13px,3.4vw,16px);
+    opacity:.85;
+    margin-bottom:8px;
+    text-align:center;
+  }
+  .track-outer{
+    position:relative;
+    height:54px;
+    border-radius:27px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 2px, transparent 2px 20%),
+      linear-gradient(180deg,#0e1236,#1a1f52);
+    box-shadow:inset 0 3px 10px rgba(0,0,0,.6);
+    overflow:visible;
+  }
+  .track-fill{
+    position:absolute; left:0; top:0; bottom:0;
+    border-radius:27px;
+    background:linear-gradient(90deg,var(--accent-pink),var(--accent-orange));
+    width:2%;
+    transition:width .8s cubic-bezier(.34,1.56,.64,1);
+  }
+  .stage-marks{
+    position:absolute; inset:0;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:0 4px;
+  }
+  .stage-dot{
+    width:14px; height:14px; border-radius:50%;
+    background:rgba(255,255,255,.25);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.15);
+    z-index:2;
+  }
+  .stage-dot.reached{
+    background:var(--accent-yellow);
+    box-shadow:0 0 10px var(--accent-yellow), inset 0 0 0 2px #fff8;
+  }
+  .rocket-marker{
+    position:absolute; top:50%; transform:translate(-50%,-50%);
+    font-size:30px;
+    left:2%;
+    transition:left .8s cubic-bezier(.34,1.56,.64,1);
+    filter:drop-shadow(0 0 8px rgba(255,178,56,.8));
+  }
+
+  /* ---------- Game card ---------- */
+  .game-card{
+    flex:1;
+    background:linear-gradient(180deg,var(--panel),var(--panel-light));
+    border-radius:26px;
+    padding:18px 16px 22px;
+    box-shadow:0 10px 30px rgba(0,0,0,.4), inset 0 0 0 2px rgba(255,255,255,.05);
+    display:flex; flex-direction:column; align-items:center;
+    gap:16px;
+    position:relative;
+    min-height:420px;
+  }
+
+  .mascot-row{
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    min-height:70px;
+  }
+  .mascot{
+    font-size:52px;
+    transition:transform .25s ease;
+    filter:drop-shadow(0 0 10px rgba(47,230,201,.5));
+  }
+  .mascot.happy{animation:happyJump .6s ease;}
+  .mascot.sad{animation:sadShake .5s ease;}
+  @keyframes happyJump{0%{transform:translateY(0) scale(1);}30%{transform:translateY(-18px) scale(1.15);}60%{transform:translateY(0) scale(1);}100%{transform:scale(1);}}
+  @keyframes sadShake{0%,100%{transform:translateX(0) rotate(0);}25%{transform:translateX(-8px) rotate(-6deg);}75%{transform:translateX(8px) rotate(6deg);}}
+
+  .speech{
+    font-size:clamp(14px,4vw,18px);
+    font-weight:bold;
+    text-align:center;
+    background:rgba(255,255,255,.08);
+    padding:8px 16px;
+    border-radius:16px;
+    min-height:22px;
+    max-width:90%;
+  }
+
+  /* stage field for stars */
+  .field-box{
+    width:100%;
+    min-height:150px;
+    background:radial-gradient(ellipse at center, rgba(255,255,255,.05), transparent 70%);
+    border-radius:20px;
+    border:2px dashed rgba(255,255,255,.15);
+    display:flex; flex-wrap:wrap; align-content:center; justify-content:center;
+    gap:6px 10px;
+    padding:16px;
+    position:relative;
+  }
+  .star-item{
+    font-size:clamp(28px,8vw,38px);
+    display:inline-block;
+    animation:popIn .35s cubic-bezier(.34,1.56,.64,1);
+    transition:transform .3s ease, filter .3s ease;
+    filter:drop-shadow(0 0 4px rgba(255,224,102,.5));
+  }
+  @keyframes popIn{
+    0%{transform:scale(0) rotate(-40deg); opacity:0;}
+    70%{transform:scale(1.25) rotate(8deg); opacity:1;}
+    100%{transform:scale(1) rotate(0);}
+  }
+  .star-item.leaving{
+    animation:flyAway .5s ease forwards;
+  }
+  @keyframes flyAway{
+    0%{transform:scale(1) translateY(0); opacity:1;}
+    100%{transform:scale(.2) translateY(-60px) rotate(50deg); opacity:0;}
+  }
+  .star-item.highlight{
+    animation:pulseHi .55s ease;
+    filter:drop-shadow(0 0 14px var(--accent-teal));
+  }
+  @keyframes pulseHi{
+    0%{transform:scale(1);}
+    50%{transform:scale(1.5);}
+    100%{transform:scale(1.15);}
+  }
+  .count-badge{
+    position:absolute; top:-14px; right:-10px;
+    background:var(--accent-teal);
+    color:#04261f;
+    font-weight:900;
+    font-size:15px;
+    width:26px; height:26px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 3px 8px rgba(0,0,0,.4);
+    opacity:0; transform:scale(0);
+    transition:opacity .2s, transform .2s;
+  }
+  .count-badge.show{opacity:1; transform:scale(1);}
+
+  .op-badge{
+    position:absolute; top:8px; left:50%; transform:translate(-50%,-10px) scale(0);
+    background:linear-gradient(135deg,var(--accent-pink),var(--accent-orange));
+    color:#25123f;
+    font-weight:900;
+    font-size:clamp(16px,4.5vw,20px);
+    padding:6px 16px;
+    border-radius:20px;
+    box-shadow:0 6px 16px rgba(0,0,0,.4);
+    opacity:0;
+    transition:all .4s cubic-bezier(.34,1.56,.64,1);
+    z-index:5;
+  }
+  .op-badge.show{opacity:1; transform:translate(-50%,0) scale(1);}
+
+  .question-text{
+    font-size:clamp(16px,4.6vw,20px);
+    font-weight:bold;
+    text-align:center;
+    opacity:.95;
+  }
+
+  /* answer buttons */
+  .answers{
+    width:100%;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    margin-top:auto;
+  }
+  .ans-btn{
+    font-size:clamp(24px,7vw,34px);
+    font-weight:900;
+    color:#0c0b2b;
+    border:none;
+    border-radius:20px;
+    padding:18px 4px;
+    cursor:pointer;
+    min-height:78px;
+    box-shadow:0 6px 0 rgba(0,0,0,.25), 0 8px 18px rgba(0,0,0,.35);
+    transition:transform .12s ease, box-shadow .12s ease, filter .2s ease;
+    touch-action:manipulation;
+  }
+  .ans-btn:nth-child(1){background:linear-gradient(160deg,var(--accent-teal),#18b89e);}
+  .ans-btn:nth-child(2){background:linear-gradient(160deg,var(--accent-orange),#e8891a);}
+  .ans-btn:nth-child(3){background:linear-gradient(160deg,var(--accent-pink),#e8408c);}
+  .ans-btn:active{transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.25), 0 4px 10px rgba(0,0,0,.35);}
+  .ans-btn.correct-flash{
+    animation:correctPulse .7s ease;
+    filter:brightness(1.3);
+  }
+  .ans-btn.wrong-flash{
+    animation:wrongShake .45s ease;
+    filter:brightness(.7) grayscale(.3);
+  }
+  .ans-btn.disabled-btn{
+    opacity:.35; pointer-events:none;
+  }
+  @keyframes correctPulse{
+    0%{transform:scale(1);} 40%{transform:scale(1.15);} 100%{transform:scale(1);}
+  }
+  @keyframes wrongShake{
+    0%,100%{transform:translateX(0);}
+    25%{transform:translateX(-10px);}
+    75%{transform:translateX(10px);}
+  }
+
+  /* win overlay */
+  .win-overlay{
+    position:fixed; inset:0; z-index:50;
+    background:radial-gradient(ellipse at center, rgba(20,10,50,.94), rgba(5,3,20,.98));
+    display:none;
+    align-items:center; justify-content:center;
+    flex-direction:column; gap:18px;
+    text-align:center; padding:20px;
+  }
+  .win-overlay.show{display:flex;}
+  .win-title{
+    font-size:clamp(28px,8vw,44px);
+    font-weight:900;
+    text-shadow:0 0 20px var(--accent-yellow);
+  }
+  .win-sub{font-size:clamp(15px,4.5vw,20px); opacity:.9; max-width:80%;}
+  .restart-btn{
+    font-size:clamp(18px,5vw,22px);
+    font-weight:900;
+    background:linear-gradient(160deg,var(--accent-teal),#18b89e);
+    color:#0c0b2b;
+    border:none;
+    border-radius:20px;
+    padding:16px 32px;
+    cursor:pointer;
+    box-shadow:0 6px 0 rgba(0,0,0,.25), 0 8px 18px rgba(0,0,0,.35);
+  }
+  .restart-btn:active{transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.25);}
+
+  .firework{
+    position:absolute; width:8px; height:8px; border-radius:50%;
+    animation:fwShoot 1.1s ease-out forwards;
+  }
+  @keyframes fwShoot{
+    0%{transform:translate(0,0) scale(1); opacity:1;}
+    100%{transform:translate(var(--fx),var(--fy)) scale(.2); opacity:0;}
+  }
+
+  @media (max-width:400px){
+    .answers{gap:8px;}
+    .ans-btn{padding:14px 2px; min-height:68px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="bgstars"></div>
+
+<div class="wrap">
+  <h1><span class="rocket-emoji">🚀</span> Космическая математика <span class="rocket-emoji">🚀</span></h1>
+
+  <div class="progress-card">
+    <div class="progress-label" id="progressLabel">Запуск ракеты: ступень 0 из 5</div>
+    <div class="track-outer">
+      <div class="track-fill" id="trackFill"></div>
+      <div class="stage-marks" id="stageMarks"></div>
+      <div class="rocket-marker" id="rocketMarker">🚀</div>
+    </div>
+  </div>
+
+  <div class="game-card">
+    <div class="mascot-row">
+      <div class="mascot" id="mascot">👽</div>
+    </div>
+    <div class="speech" id="speech">Сколько звёзд получится?</div>
+
+    <div class="field-box" id="fieldBox">
+      <div class="op-badge" id="opBadge">+0</div>
+    </div>
+
+    <div class="question-text" id="questionText">Смотри внимательно на звёзды!</div>
+
+    <div class="answers" id="answers">
+      <button class="ans-btn" data-idx="0">?</button>
+      <button class="ans-btn" data-idx="1">?</button>
+      <button class="ans-btn" data-idx="2">?</button>
+    </div>
+  </div>
+</div>
+
+<div class="win-overlay" id="winOverlay">
+  <div id="fwLayer" style="position:relative;width:100%;height:0;"></div>
+  <div class="win-title">🎉 Ура! Ракета взлетела! 🎉</div>
+  <div class="win-sub">Ты отлично считаешь! Инопланетяне гордятся тобой! 👽✨</div>
+  <button class="restart-btn" id="restartBtn">Играть снова 🚀</button>
+</div>
+
+<script>
+(function(){
+  // ---------- background twinkling stars ----------
+  const bg = document.getElementById('bgstars');
+  const bgCount = window.innerWidth < 500 ? 40 : 70;
+  for(let i=0;i<bgCount;i++){
+    const s = document.createElement('div');
+    s.className = 'bgstar';
+    const size = Math.random()*2.5+1;
+    s.style.width = size+'px';
+    s.style.height = size+'px';
+    s.style.left = Math.random()*100+'%';
+    s.style.top = Math.random()*100+'%';
+    s.style.animationDelay = (Math.random()*2.6)+'s';
+    bg.appendChild(s);
+  }
+
+  // ---------- state ----------
+  const TOTAL_STAGES = 5;
+  const CORRECT_PER_STAGE = 3;
+  const state = {
+    stage: 0,
+    correctInStage: 0,
+    streakCorrect: 0,
+    streakWrong: 0,
+    hard: false,
+    answered: false,
+    current: null
+  };
+
+  const fieldBox = document.getElementById('fieldBox');
+  const opBadge = document.getElementById('opBadge');
+  const questionText = document.getElementById('questionText');
+  const speech = document.getElementById('speech');
+  const mascot = document.getElementById('mascot');
+  const answersEl = document.getElementById('answers');
+  const trackFill = document.getElementById('trackFill');
+  const rocketMarker = document.getElementById('rocketMarker');
+  const stageMarks = document.getElementById('stageMarks');
+  const progressLabel = document.getElementById('progressLabel');
+  const winOverlay = document.getElementById('winOverlay');
+  const fwLayer = document.getElementById('fwLayer');
+  const restartBtn = document.getElementById('restartBtn');
+
+  // build stage dots
+  for(let i=0;i<TOTAL_STAGES;i++){
+    const d = document.createElement('div');
+    d.className = 'stage-dot';
+    d.dataset.i = i;
+    stageMarks.appendChild(d);
+  }
+
+  function updateProgressUI(){
+    const totalUnits = TOTAL_STAGES * CORRECT_PER_STAGE;
+    const doneUnits = state.stage*CORRECT_PER_STAGE + state.correctInStage;
+    const pct = Math.max(4, Math.min(100, (doneUnits/totalUnits)*100));
+    trackFill.style.width = pct+'%';
+    rocketMarker.style.left = pct+'%';
+    progressLabel.textContent = `Запуск ракеты: ступень ${state.stage} из ${TOTAL_STAGES}`;
+    [...stageMarks.children].forEach((d,i)=>{
+      d.classList.toggle('reached', i < state.stage);
+    });
+  }
+
+  // ---------- problem generation ----------
+  function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+  function generateProblem(){
+    let a,b,op,result;
+    if(!state.hard){
+      // easy: numbers 1..5
+      a = randInt(1,5);
+      op = Math.random()<0.5 ? '+' : '-';
+      if(op === '+'){
+        const maxB = Math.min(5, 10-a);
+        if(maxB < 1){ op='-'; }
+      }
+      if(op === '-'){
+        if(a < 1){ a = randInt(2,5); }
+        b = randInt(1, Math.max(1,a));
+      } else {
+        const maxB = Math.min(5, 10-a);
+        b = randInt(1, Math.max(1,maxB));
+      }
+    } else {
+      // hard: numbers closer to 10
+      a = randInt(5,9);
+      op = Math.random()<0.5 ? '+' : '-';
+      if(op === '+'){
+        const maxB = 10-a;
+        if(maxB < 1){ op = '-'; }
+      }
+      if(op === '-'){
+        b = randInt(1, a);
+      } else {
+        const maxB = 10-a;
+        b = randInt(1, Math.max(1,maxB));
+      }
+    }
+    result = op === '+' ? a+b : a-b;
+    result = Math.max(0, Math.min(10, result));
+    return {a,b,op,result};
+  }
+
+  function generateAnswers(result){
+    const set = new Set([result]);
+    let tries = 0;
+    while(set.size < 3 && tries < 50){
+      tries++;
+      const delta = randInt(1,3) * (Math.random()<0.5?-1:1);
+      let cand = result + delta;
+      if(cand < 0 || cand > 10) continue;
+      set.add(cand);
+    }
+    while(set.size < 3){
+      const cand = randInt(0,10);
+      set.add(cand);
+    }
+    const arr = [...set];
+    // shuffle
+    for(let i=arr.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]] = [arr[j],arr[i]];
+    }
+    return arr;
+  }
+
+  // ---------- rendering ----------
+  function clearField(){
+    fieldBox.innerHTML = '';
+    const badge = document.createElement('div');
+    badge.className = 'op-badge';
+    badge.id = 'opBadge';
+    fieldBox.appendChild(badge);
+  }
+
+  function addStar(delay){
+    return new Promise(resolve=>{
+      setTimeout(()=>{
+        const s = document.createElement('span');
+        s.className = 'star-item';
+        s.textContent = '⭐';
+        fieldBox.appendChild(s);
+        resolve(s);
+      }, delay);
+    });
+  }
+
+  function removeStarAnimated(el, delay){
+    return new Promise(resolve=>{
+      setTimeout(()=>{
+        el.classList.add('leaving');
+        setTimeout(()=>{ el.remove(); resolve(); }, 480);
+      }, delay);
+    });
+  }
+
+  function setButtonsDisabled(disabled){
+    [...answersEl.children].forEach(btn=>{
+      btn.classList.toggle('disabled-btn', disabled);
+    });
+  }
+
+  function setMascot(mood){
+    mascot.classList.remove('happy','sad');
+    if(mood==='happy'){ mascot.textContent='🥳'; mascot.classList.add('happy'); }
+    else if(mood==='sad'){ mascot.textContent='😯'; mascot.classList.add('sad'); }
+    else { mascot.textContent='👽'; }
+  }
+
+  async function playProblemAnimation(problem){
+    clearField();
+    setButtonsDisabled(true);
+    questionText.textContent = 'Смотри внимательно...';
+    speech.textContent = problem.op === '+' ? 'Сейчас прилетят ещё звёзды!' : 'Сейчас инопланетяне заберут немного звёзд!';
+    setMascot('neutral');
+
+    // step 1: show first group (a stars)
+    const firstStars = [];
+    for(let i=0;i<problem.a;i++){
+      const s = await addStar(220);
+      firstStars.push(s);
+    }
+
+    await new Promise(r=>setTimeout(r, 500));
+
+    // step 2: show operation badge
+    const badge = document.getElementById('opBadge');
+    badge.textContent = (problem.op === '+' ? '+ ' : '− ') + problem.b;
+    badge.classList.add('show');
+    await new Promise(r=>setTimeout(r, 650));
+    badge.classList.remove('show');
+
+    // step 3: animate second group
+    if(problem.op === '+'){
+      for(let i=0;i<problem.b;i++){
+        await addStar(280);
+      }
+    } else {
+      // remove last b stars from firstStars, one by one
+      const toRemove = firstStars.slice(Math.max(0, firstStars.length - problem.b));
+      for(const el of toRemove){
+        await removeStarAnimated(el, 300);
+      }
+    }
+
+    await new Promise(r=>setTimeout(r, 350));
+
+    questionText.textContent = `${problem.a} ${problem.op} ${problem.b} = ?`;
+    speech.textContent = 'Сколько звёзд осталось?';
+    setButtonsDisabled(false);
+  }
+
+  function renderAnswers(options, correctVal){
+    [...answersEl.children].forEach((btn,i)=>{
+      btn.textContent = options[i];
+      btn.classList.remove('correct-flash','wrong-flash','disabled-btn');
+      btn.dataset.val = options[i];
+      btn.onclick = ()=>handleAnswer(btn, options[i], correctVal);
+    });
+  }
+
+  // recount highlight: light up each star 1..N slowly, then optionally flash correct button
+  async function recountHighlight(){
+    const stars = [...fieldBox.querySelectorAll('.star-item')];
+    for(let i=0;i<stars.length;i++){
+      stars[i].classList.add('highlight');
+      await new Promise(r=>setTimeout(r, 420));
+      stars[i].classList.remove('highlight');
+    }
+  }
+
+  function flashCorrectButton(correctVal){
+    [...answersEl.children].forEach(btn=>{
+      if(Number(btn.dataset.val) === correctVal){
+        btn.classList.add('correct-flash');
+      }
+    });
+  }
+
+  async function handleAnswer(btn, val, correctVal){
+    if(state.answered) return;
+
+    if(val === correctVal){
+      state.answered = true;
+      setButtonsDisabled(true);
+      btn.classList.add('correct-flash');
+      setMascot('happy');
+      speech.textContent = ['Молодец! 🌟','Правильно! Ура! 🎉','Отлично считаешь! 🚀'][randInt(0,2)];
+      state.streakWrong = 0;
+      state.streakCorrect++;
+      state.correctInStage++;
+
+      if(state.streakCorrect >= 5){
+        state.hard = true;
+      }
+
+      if(state.correctInStage >= CORRECT_PER_STAGE){
+        state.correctInStage = 0;
+        state.stage++;
+      }
+      updateProgressUI();
+
+      if(state.stage >= TOTAL_STAGES){
+        setTimeout(triggerWin, 900);
+        return;
+      }
+      setTimeout(nextProblem, 1300);
+    } else {
+      btn.classList.add('wrong-flash');
+      btn.classList.add('disabled-btn');
+      setMascot('sad');
+      state.streakCorrect = 0;
+      state.streakWrong++;
+
+      if(state.streakWrong >= 2){
+        speech.textContent = 'Не страшно! Смотри, вот правильный ответ:';
+        setButtonsDisabled(true);
+        await recountHighlight();
+        flashCorrectButton(correctVal);
+        await new Promise(r=>setTimeout(r, 1200));
+        state.streakWrong = 0;
+        state.answered = true;
+        setTimeout(nextProblem, 500);
+      } else {
+        speech.textContent = 'Ой! Давай пересчитаем вместе...';
+        setButtonsDisabled(true);
+        await recountHighlight();
+        speech.textContent = 'Попробуй ещё раз!';
+        setButtonsDisabled(false);
+        // keep wrong button disabled, others active
+        btn.classList.add('disabled-btn');
+      }
+    }
+  }
+
+  async function nextProblem(){
+    state.answered = false;
+    const problem = generateProblem();
+    state.current = problem;
+    const options = generateAnswers(problem.result);
+    await playProblemAnimation(problem);
+    renderAnswers(options, problem.result);
+  }
+
+  // ---------- win ----------
+  function launchFireworks(){
+    fwLayer.innerHTML = '';
+    const colors = ['#ff5da2','#2fe6c9','#ffb238','#ffe066','#8a6bff'];
+    for(let i=0;i<36;i++){
+      const f = document.createElement('div');
+      f.className = 'firework';
+      const angle = Math.random()*Math.PI*2;
+      const dist = 80 + Math.random()*160;
+      f.style.setProperty('--fx', Math.cos(angle)*dist+'px');
+      f.style.setProperty('--fy', Math.sin(angle)*dist+'px');
+      f.style.background = colors[randInt(0,colors.length-1)];
+      f.style.left = '50%';
+      f.style.top = '0px';
+      f.style.animationDelay = (Math.random()*0.5)+'s';
+      fwLayer.appendChild(f);
+    }
+  }
+
+  function triggerWin(){
+    winOverlay.classList.add('show');
+    launchFireworks();
+    setInterval(()=>{
+      if(winOverlay.classList.contains('show')) launchFireworks();
+    }, 1400);
+  }
+
+  restartBtn.addEventListener('click', ()=>{
+    state.stage = 0;
+    state.correctInStage = 0;
+    state.streakCorrect = 0;
+    state.streakWrong = 0;
+    state.hard = false;
+    state.answered = false;
+    winOverlay.classList.remove('show');
+    updateProgressUI();
+    nextProblem();
+  });
+
+  // ---------- init ----------
+  updateProgressUI();
+  nextProblem();
+})();
+</script>
+</body>
+</html>
